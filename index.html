@@ -1,0 +1,536 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四柱推命｜今日の日柱占い</title>
+<style>
+  :root {
+    --bg: #12142a;
+    --bg-panel: #1a1d3a;
+    --bg-panel-hover: #212448;
+    --border: #2c2f57;
+    --ink: #eae7f7;
+    --muted: #9793c2;
+    --accent: #d9c491;
+    --accent-ink: #221c0d;
+    --accent-soft: rgba(217, 196, 145, 0.14);
+    --shadow: rgba(5, 6, 20, 0.45);
+    --chip-good-bg: rgba(217, 196, 145, 0.16);
+    --chip-good-ink: #e9d9a8;
+    --chip-caution-bg: rgba(199, 120, 120, 0.16);
+    --chip-caution-ink: #e3a3a3;
+    --now-bg: rgba(217, 196, 145, 0.12);
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f5f2fa;
+    --bg-panel: #ffffff;
+    --bg-panel-hover: #faf8ff;
+    --border: #e1dcf0;
+    --ink: #211d3d;
+    --muted: #736e9c;
+    --accent: #a3823a;
+    --accent-ink: #fffaf0;
+    --accent-soft: rgba(163, 130, 58, 0.1);
+    --shadow: rgba(80, 70, 120, 0.12);
+    --chip-good-bg: rgba(163, 130, 58, 0.1);
+    --chip-good-ink: #7a5f28;
+    --chip-caution-bg: rgba(178, 74, 74, 0.1);
+    --chip-caution-ink: #a1453f;
+    --now-bg: rgba(163, 130, 58, 0.08);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f5f2fa;
+      --bg-panel: #ffffff;
+      --bg-panel-hover: #faf8ff;
+      --border: #e1dcf0;
+      --ink: #211d3d;
+      --muted: #736e9c;
+      --accent: #a3823a;
+      --accent-ink: #fffaf0;
+      --accent-soft: rgba(163, 130, 58, 0.1);
+      --shadow: rgba(80, 70, 120, 0.12);
+      --chip-good-bg: rgba(163, 130, 58, 0.1);
+      --chip-good-ink: #7a5f28;
+      --chip-caution-bg: rgba(178, 74, 74, 0.1);
+      --chip-caution-ink: #a1453f;
+      --now-bg: rgba(163, 130, 58, 0.08);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    line-height: 1.75;
+  }
+
+  .page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem 5rem;
+  }
+
+  header.hero {
+    position: relative;
+    text-align: center;
+    padding: 1.5rem 1rem 2.25rem;
+    overflow: hidden;
+  }
+
+  header.hero::before {
+    content: "";
+    position: absolute;
+    inset: -30% -10% auto -10%;
+    height: 200px;
+    background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .moon {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 26px 4px var(--accent-soft);
+  }
+
+  .eyebrow {
+    position: relative;
+    font-size: 0.76rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+  }
+
+  h1 {
+    position: relative;
+    font-family: "Hiragino Mincho ProN", "YuMincho", "Noto Serif JP", serif;
+    font-weight: 500;
+    font-size: 1.5rem;
+    letter-spacing: 0.03em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .date-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .date-row input[type="date"] {
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .date-row button {
+    font-family: inherit;
+    font-size: 0.78rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .date-row button:hover { background: var(--bg-panel-hover); }
+
+  .ganzhi-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.4rem 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 16px 40px -24px var(--shadow);
+  }
+
+  .ganzhi-glyph {
+    font-family: "Hiragino Mincho ProN", "YuMincho", "Noto Serif JP", serif;
+    font-size: 4rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.6rem;
+  }
+
+  .ganzhi-meta {
+    color: var(--muted);
+    font-size: 0.86rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .ganzhi-message {
+    font-size: 1.02rem;
+    max-width: 30em;
+    margin: 0 auto;
+    text-wrap: balance;
+  }
+
+  section.block {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.6rem 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 12px 32px -20px var(--shadow);
+  }
+
+  h2 {
+    font-family: "Hiragino Mincho ProN", "YuMincho", "Noto Serif JP", serif;
+    font-weight: 500;
+    font-size: 1.05rem;
+    margin: 0 0 1rem;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+  }
+
+  .chip.good { background: var(--chip-good-bg); color: var(--chip-good-ink); }
+  .chip.caution { background: var(--chip-caution-bg); color: var(--chip-caution-ink); }
+
+  .chip-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin: 1rem 0 0.5rem;
+    text-transform: uppercase;
+  }
+  .chip-label:first-child { margin-top: 0; }
+
+  table.hours {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  table.hours th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 0.74rem;
+    letter-spacing: 0.03em;
+    padding: 0 0.5rem 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.hours td {
+    padding: 0.55rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.hours tr:last-child td { border-bottom: none; }
+  table.hours tr.now { background: var(--now-bg); }
+  table.hours tr.now td:first-child { border-radius: 8px 0 0 8px; }
+  table.hours tr.now td:last-child { border-radius: 0 8px 8px 0; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  .copy-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+
+  .copy-btn {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 999px;
+    padding: 0.6rem 1.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .copy-btn:hover { filter: brightness(1.05); }
+  .copy-btn:active { transform: scale(0.98); }
+  .copy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.76rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header class="hero">
+    <div class="moon"></div>
+    <div class="eyebrow">四柱推命 日柱占い</div>
+    <h1>本日のバイオリズム</h1>
+    <div class="date-row">
+      <span id="date-label"></span>
+      <input type="date" id="date-picker" />
+      <button id="today-btn">今日に戻る</button>
+    </div>
+  </header>
+
+  <div class="ganzhi-card">
+    <div class="ganzhi-glyph" id="glyph"></div>
+    <div class="ganzhi-meta" id="meta"></div>
+    <p class="ganzhi-message" id="message"></p>
+  </div>
+
+  <section class="block">
+    <h2>十二支相性</h2>
+    <div class="chip-label">好相性</div>
+    <div class="chip-row" id="good-chips"></div>
+    <div class="chip-label">要注意</div>
+    <div class="chip-row" id="caution-chips"></div>
+  </section>
+
+  <section class="block">
+    <h2>時間帯の流れ（日本時間）</h2>
+    <table class="hours">
+      <thead><tr><th>時間</th><th>刻</th><th>流れ</th></tr></thead>
+      <tbody id="hours-body"></tbody>
+    </table>
+  </section>
+
+  <div class="copy-wrap">
+    <button class="copy-btn" id="copy-btn">今日の占文をコピー</button>
+  </div>
+
+  <footer>四柱推命×干支シリーズ・日柱占い連動ツール</footer>
+</div>
+
+<script>
+  const STEMS = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+  const BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+  const BRANCH_ANIMAL = ["ねずみ","うし","とら","う","たつ","み","うま","ひつじ","さる","とり","いぬ","い"];
+  const STEM_ADJ = ["まっすぐ芽吹くような","しなやかに広がるような","明るく照らすような","静かに灯るような","どっしり構えるような","そっと受け止めるような","鋭く切り開くような","研ぎ澄まされるような","大きく巡るような","静かに染み込むような"];
+  const BRANCH_CLAUSE = [
+    "静けさの中に新しい兆しを感じる一日",
+    "じっくり積み重ねる力が働く一日",
+    "一歩踏み出す勇気が芽生える一日",
+    "しなやかに流れへ合わせたくなる一日",
+    "大きな流れが動き出す一日",
+    "知恵と直感が冴える一日",
+    "勢いと変化を味方につけられる一日",
+    "穏やかさと分かち合いが心地よい一日",
+    "器用な切り替えがうまくいく一日",
+    "物事を見極め、整えたくなる一日",
+    "誠実さが信頼を呼ぶ一日",
+    "一点集中で物事を進める力が強まる一日"
+  ];
+  const STEM_ELEMENT = [0,0,1,1,2,2,3,3,4,4]; // 木火土金水
+  const BRANCH_ELEMENT = [4,2,0,0,2,1,1,2,3,3,2,4];
+  const ELEMENT_NAME = ["木","火","土","金","水"];
+
+  const SANGO_GROUPS = [[8,0,4],[11,3,7],[2,6,10],[5,9,1]]; // 申子辰 / 亥卯未 / 寅午戌 / 巳酉丑
+  const ROKUGOU_PAIRS = { 0:1, 1:0, 2:11, 11:2, 3:10, 10:3, 4:9, 9:4, 5:8, 8:5, 6:7, 7:6 };
+  const CHUU_PAIRS = { 0:6, 6:0, 1:7, 7:1, 2:8, 8:2, 3:9, 9:3, 4:10, 10:4, 5:11, 11:5 };
+
+  const HOUR_START = [23,1,3,5,7,9,11,13,15,17,19,21];
+
+  // アンカー: 2026-07-29 は日柱「甲辰」（実暦データで検証済み・干支シリーズ企画と同一基準）
+  const ANCHOR_UTC_MS = Date.UTC(2026, 6, 29); // JSTの日付境界として扱う
+  const ANCHOR_INDEX = 40; // 甲(0)辰(4) -> n%10=0, n%12=4 -> n=40
+
+  function toJstDateOnlyMs(y, m, d) {
+    return Date.UTC(y, m - 1, d);
+  }
+
+  function dayIndexFor(y, m, d) {
+    const target = toJstDateOnlyMs(y, m, d);
+    const diffDays = Math.round((target - ANCHOR_UTC_MS) / 86400000);
+    let idx = (ANCHOR_INDEX + diffDays) % 60;
+    if (idx < 0) idx += 60;
+    return idx;
+  }
+
+  function relationLabel(dayElem, hourElem) {
+    if (dayElem === hourElem) return { label: "安定", note: "落ち着いて過ごせる時間" };
+    if (hourElem === (dayElem + 1) % 5) return { label: "やや消耗", note: "力を出す時間。無理せず一息つく余白を" };
+    if (dayElem === (hourElem + 1) % 5) return { label: "追い風", note: "後押しを受けやすい時間" };
+    if (hourElem === (dayElem + 2) % 5) return { label: "主導権", note: "自分のペースを保ちやすい時間" };
+    return { label: "要注意", note: "気を張りやすい。言葉選びは慎重に" };
+  }
+
+  function getJstNow() {
+    const now = new Date();
+    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+    return new Date(utcMs + 9 * 3600000);
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function render(y, m, d) {
+    const stemIdx = dayIndexFor(y, m, d) % 10;
+    const branchIdx = dayIndexFor(y, m, d) % 12;
+    const stem = STEMS[stemIdx];
+    const branch = BRANCHES[branchIdx];
+    const dayElem = STEM_ELEMENT[stemIdx];
+
+    document.getElementById("date-label").textContent = `${y}年${pad2(m)}月${pad2(d)}日`;
+    document.getElementById("glyph").textContent = `${stem}${branch}`;
+    document.getElementById("meta").textContent = `十干「${stem}」＝${ELEMENT_NAME[dayElem]}／十二支「${branch}」＝${BRANCH_ANIMAL[branchIdx]}年`;
+    document.getElementById("message").textContent = `${STEM_ADJ[stemIdx]}エネルギーに包まれた、${BRANCH_CLAUSE[branchIdx]}です。`;
+
+    const triad = SANGO_GROUPS.find(g => g.includes(branchIdx)) || [];
+    const rokugou = ROKUGOU_PAIRS[branchIdx];
+    const chuu = CHUU_PAIRS[branchIdx];
+
+    const goodSet = new Set(triad);
+    if (rokugou !== undefined) goodSet.add(rokugou);
+
+    const goodChips = document.getElementById("good-chips");
+    const cautionChips = document.getElementById("caution-chips");
+    goodChips.innerHTML = "";
+    cautionChips.innerHTML = "";
+
+    [...goodSet].forEach(bi => {
+      const tag = triad.includes(bi) && bi !== branchIdx ? "三合" : (bi === branchIdx ? "同支" : "六合");
+      const chip = document.createElement("span");
+      chip.className = "chip good";
+      chip.innerHTML = `${BRANCHES[bi]}年（${BRANCH_ANIMAL[bi]}）<span class="tag">${tag}</span>`;
+      goodChips.appendChild(chip);
+    });
+
+    if (chuu !== undefined) {
+      const chip = document.createElement("span");
+      chip.className = "chip caution";
+      chip.innerHTML = `${BRANCHES[chuu]}年（${BRANCH_ANIMAL[chuu]}）<span class="tag">冲</span>`;
+      cautionChips.appendChild(chip);
+    }
+
+    const startStem = ((stemIdx % 5) * 2) % 10;
+    const jstNow = getJstNow();
+    const isToday = jstNow.getUTCFullYear() === y && (jstNow.getUTCMonth() + 1) === m && jstNow.getUTCDate() === d;
+    const currentHour = jstNow.getUTCHours();
+
+    const tbody = document.getElementById("hours-body");
+    tbody.innerHTML = "";
+    for (let h = 0; h < 12; h++) {
+      const hourStemIdx = (startStem + h) % 10;
+      const hourElem = STEM_ELEMENT[hourStemIdx];
+      const rel = relationLabel(dayElem, hourElem);
+      const startH = HOUR_START[h];
+      const endH = (startH + 2) % 24;
+      const timeStr = `${pad2(startH)}:00〜${pad2(endH)}:00`;
+
+      const tr = document.createElement("tr");
+      let inBlock = false;
+      if (isToday) {
+        if (startH < endH) {
+          inBlock = currentHour >= startH && currentHour < endH;
+        } else {
+          inBlock = currentHour >= startH || currentHour < endH;
+        }
+      }
+      if (inBlock) tr.classList.add("now");
+
+      const branchName = BRANCHES[h];
+      tr.innerHTML = `<td>${timeStr}</td><td>${STEMS[hourStemIdx]}${branchName}の刻</td><td>${rel.label}・${rel.note}</td>`;
+      tbody.appendChild(tr);
+    }
+
+    window.__currentReading = buildReadingText(y, m, d, stem, branch, dayElem, branchIdx, stemIdx, goodSet, chuu);
+  }
+
+  function buildReadingText(y, m, d, stem, branch, dayElem, branchIdx, stemIdx, goodSet, chuu) {
+    const goodNames = [...goodSet].map(bi => `${BRANCHES[bi]}年生まれ`).join("・");
+    const cautionName = chuu !== undefined ? `${BRANCHES[chuu]}年生まれ` : "";
+    return [
+      `${y}年${pad2(m)}月${pad2(d)}日の日柱は「${stem}${branch}」。`,
+      `${STEM_ADJ[stemIdx]}エネルギーに包まれた、${BRANCH_CLAUSE[branchIdx]}です。`,
+      `好相性：${goodNames}`,
+      `要注意：${cautionName}`,
+      `今日のあなたの過ごし方、当てはまりましたか？🌙`
+    ].join("\n");
+  }
+
+  function copyText(text, btn) {
+    const done = () => {
+      const original = btn.textContent;
+      btn.textContent = "コピー完了✓";
+      setTimeout(() => { btn.textContent = original; }, 1600);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+
+  const picker = document.getElementById("date-picker");
+  const jstNow0 = getJstNow();
+  const todayStr = `${jstNow0.getUTCFullYear()}-${pad2(jstNow0.getUTCMonth() + 1)}-${pad2(jstNow0.getUTCDate())}`;
+  picker.value = todayStr;
+
+  function renderFromPicker() {
+    const [y, m, d] = picker.value.split("-").map(Number);
+    render(y, m, d);
+  }
+
+  picker.addEventListener("change", renderFromPicker);
+  document.getElementById("today-btn").addEventListener("click", () => {
+    picker.value = todayStr;
+    renderFromPicker();
+  });
+  document.getElementById("copy-btn").addEventListener("click", (e) => {
+    copyText(window.__currentReading || "", e.currentTarget);
+  });
+
+  renderFromPicker();
+</script>
+
+</body>
+</html>
